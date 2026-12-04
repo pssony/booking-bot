@@ -2,21 +2,23 @@ import asyncio
 import os
 
 from aiogram import Bot, Dispatcher
-from aiogram.filters import CommandStart
-from aiogram.types import Message
 from dotenv import load_dotenv
+
+from db.sessions import init_db, seed_services
+from handlers import start
 
 load_dotenv()
 
 bot = Bot(token=os.environ["BOT_TOKEN"])
 dp = Dispatcher()
+dp.include_router(start.router)
 
-@dp.message(CommandStart())
-async def start(message: Message):
-    await message.answer("Привет! Я бот для записи на услгуи X")
 
 async def main():
+    await init_db()
+    await seed_services()
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
