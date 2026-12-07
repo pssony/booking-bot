@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from db.models import Client, Service
 from db.sessions import async_session
+from keyboards import main_menu_kb
 
 
 router = Router()
@@ -27,5 +28,6 @@ async def start(message: Message):
 
     lines = [f"• {s.name}: {s.price} ₽ ({s.duration_min} мин)" for s in services]
     await message.answer(
-        f"Привет, {client.name}! Наши услуги: \n" + "\n".join(lines)
+        f"Привет, {client.name}! Наши услуги:\n" + "\n".join(lines),
+        reply_markup=main_menu_kb(),  # кнопка "Записаться" под сообщением
     )

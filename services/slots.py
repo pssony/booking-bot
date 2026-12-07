@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy import select
 
-from config import SLOT_STEP_MIN, TZ, WORK_ENC, WORK_START
+from config import SLOT_STEP_MIN, TZ, WORK_END, WORK_START
 from db.models import Booking, Service
 from db.sessions import async_session
 

@@ -1,6 +1,6 @@
 from zoneinfo import ZoneInfo
 
-TZ = ZoneInfo("Asia/Irkust")
+TZ = ZoneInfo("Asia/Irkutsk")
 WORK_START = 10 #начало рабочего дня(часы)
 WORK_END = 20
 SLOT_STEP_MIN = 30 #шаг сетки: 10:00, 10:30 etc
