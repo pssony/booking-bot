@@ -21,7 +21,7 @@ class Service(Base):
 
     """Пользователь Telegram, который пользовался ботом."""
 class Client(Base):
-    __tablename__ = "clients"  # без этой строки SQLAlchemy не знает, как назвать таблицу
+    __tablename__ = "clients" 
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tg_id: Mapped[str] = mapped_column(String(32), unique=True)
