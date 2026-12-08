@@ -4,9 +4,10 @@ from aiogram import F, Router
 from aiogram.types import CallbackQuery
 from sqlalchemy import select
 
+from config import ADMIN_ID
 from db.models import Booking, Client, Service
 from db.sessions import async_session
-from keyboards import dates_kb, services_kb, times_kb
+from keyboards import admin_booking_kb, dates_kb, services_kb, times_kb
 from services.slots import get_free_slots
 
 router = Router()
@@ -57,7 +58,7 @@ async def choose_time(callback: CallbackQuery):
 
 @router.callback_query(F.data.startswith("time:"))
 async def create_booking(callback: CallbackQuery):
-    """Шаг 4: создаём запись."""
+    """этап 4: создаём запись."""
     # maxsplit=2, потому что в самом времени тоже есть двоеточие (14:00)
     _, service_id, iso = callback.data.split(":", 2)
     start_at = datetime.fromisoformat(iso)
@@ -77,13 +78,20 @@ async def create_booking(callback: CallbackQuery):
         return
 
     async with async_session() as session:
-        session.add(
-            Booking(client_id=client.id, service_id=service.id, start_at=start_at)
-        )
-        await session.commit()
+        booking = Booking(client_id=client.id, service_id=service.id, start_at=start_at)
+        session.add(booking)
+        await session.commit()  # после commit у booking появляется id
 
     await callback.message.edit_text(
-        f"✅ Вы записаны!\n\n{service.name}\n{start_at:%d.%m.%Y в %H:%M}\n"
-        f"Стоимость: {service.price} ₽\n\nЖдём вас!"
+        f"📨 Заявка отправлена!\n\n{service.name}\n{start_at:%d.%m.%Y в %H:%M}\n"
+        f"Стоимость: {service.price} ₽\n\nКак только мастер подтвердит, я напишу вам."
     )
     await callback.answer()
+
+    # Уведомляем мастера
+    await callback.bot.send_message(
+        ADMIN_ID,
+        f"🆕 Новая запись\n\nКлиент: {client.name}\n{service.name}\n"
+        f"{start_at:%d.%m.%Y в %H:%M}\nЦена: {service.price} ₽",
+        reply_markup=admin_booking_kb(booking.id),
+    )

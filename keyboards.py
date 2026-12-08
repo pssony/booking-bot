@@ -49,3 +49,9 @@ def times_kb(service_id: int, slots: list[datetime]) -> InlineKeyboardMarkup:
     kb.adjust(3)
     kb.row(*kb_back(f"svc:{service_id}"))
     return kb.as_markup()
+
+def admin_booking_kb(booking_id: int) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text="✅ Подтвердить", callback_data=f"adm:ok:{booking_id}")
+    kb.button(text="❌ Отменить", callback_data=f"adm:no:{booking_id}")
+    return kb.as_markup()

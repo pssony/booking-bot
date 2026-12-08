@@ -1,4 +1,11 @@
 from zoneinfo import ZoneInfo
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ADMIN_ID = int(os.environ["ADMIN_ID"])
 
 TZ = ZoneInfo("Asia/Irkutsk")
 WORK_START = 10 #начало рабочего дня(часы)
