@@ -17,6 +17,11 @@ router = Router()
 
 @router.callback_query(F.data == "book")
 async def choose_service(callback: CallbackQuery):
+    if await is_blocked(callback.from_user.id):
+        await callback.answer(
+            "Запись недоступна из-за пропусков. Свяжитесь с мастером.", show_alert=True
+        )
+        return
     """этап 1: выбор услуги"""
     async with async_session() as session:
         services = (await session.scalars(select(Service))).all()
@@ -71,6 +76,9 @@ async def create_booking(callback: CallbackQuery):
         )
     if client is None:
         await callback.answer("Нажмите /start и попробуйте снова", show_alert=True)
+        return
+    if await is_blocked(callback.from_user.id):
+        await callback.answer("Запись недоступна. Свяжитесь с мастером.", show_alert=True)
         return
 
     # Пока человек думал, слот могли занять: проверяем ещё раз перед записью
