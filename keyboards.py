@@ -18,6 +18,8 @@ def kb_back(callback_data: str) -> list[InlineKeyboardButton]:
 def main_menu_kb() -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     kb.button(text="📅 Записаться", callback_data="book")
+    kb.button(text="📋 Мои записи", callback_data="my")
+    kb.adjust(1)
     return kb.as_markup()
 
 def services_kb(services: list[Service]) -> InlineKeyboardMarkup:
@@ -54,4 +56,13 @@ def admin_booking_kb(booking_id: int) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     kb.button(text="✅ Подтвердить", callback_data=f"adm:ok:{booking_id}")
     kb.button(text="❌ Отменить", callback_data=f"adm:no:{booking_id}")
+    return kb.as_markup()
+
+def my_bookings_kb(rows) -> InlineKeyboardMarkup:
+    """rows: список пар (Booking, Service). Каждая запись это кнопка отмены."""
+    kb = InlineKeyboardBuilder()
+    for b, s in rows:
+        kb.button(text=f"❌ {b.start_at:%d.%m %H:%M} · {s.name}", callback_data=f"cancel:{b.id}")
+    kb.adjust(1)
+    kb.row(*kb_back("menu"))
     return kb.as_markup()

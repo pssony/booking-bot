@@ -5,7 +5,7 @@ from aiogram import Bot, Dispatcher
 from dotenv import load_dotenv
 
 from db.sessions import init_db, seed_services
-from handlers import start, booking, admin
+from handlers import start, booking, admin, my_bookings
 
 load_dotenv()
 
@@ -14,6 +14,7 @@ dp = Dispatcher()
 dp.include_router(start.router)
 dp.include_router(booking.router)
 dp.include_router(admin.router)
+dp.include_router(my_bookings.router)
 
 
 async def main():
