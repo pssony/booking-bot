@@ -66,3 +66,9 @@ def my_bookings_kb(rows) -> InlineKeyboardMarkup:
     kb.adjust(1)
     kb.row(*kb_back("menu"))
     return kb.as_markup()
+
+def visit_kb(booking_id: int) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text="✅ Пришёл", callback_data=f"vis:done:{booking_id}")
+    kb.button(text="🚫 Не пришёл", callback_data=f"vis:miss:{booking_id}")
+    return kb.as_markup()

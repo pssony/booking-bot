@@ -38,3 +38,5 @@ class Booking(Base):
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
     start_at: Mapped[datetime]
     status: Mapped[str] = mapped_column(String(20), default="pending")
+    # Отправляли ли клиенту напоминание (чтобы не слать повторно)
+    reminded: Mapped[bool] = mapped_column(default=False)

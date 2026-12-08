@@ -7,8 +7,9 @@ from sqlalchemy import select
 from config import ADMIN_ID
 from db.models import Booking, Client, Service
 from db.sessions import async_session
-from keyboards import admin_booking_kb, dates_kb, services_kb, times_kb
+from keyboards import admin_booking_kb, dates_kb, services_kb, times_kb, main_menu_kb
 from services.slots import get_free_slots
+from services.blocking import is_blocked
 
 router = Router()
 
@@ -84,7 +85,8 @@ async def create_booking(callback: CallbackQuery):
 
     await callback.message.edit_text(
         f"📨 Заявка отправлена!\n\n{service.name}\n{start_at:%d.%m.%Y в %H:%M}\n"
-        f"Стоимость: {service.price} ₽\n\nКак только мастер подтвердит, я напишу вам."
+        f"Стоимость: {service.price} ₽\n\nКак только мастер подтвердит, я напишу вам.",
+        reply_markup=main_menu_kb(),
     )
     await callback.answer()
 
