@@ -10,6 +10,7 @@ from db.sessions import async_session
 from keyboards import admin_booking_kb, dates_kb, services_kb, times_kb, main_menu_kb
 from services.slots import get_free_slots
 from services.blocking import is_blocked
+from services.booking_service import create_booking_safe
 
 router = Router()
 
@@ -81,15 +82,10 @@ async def create_booking(callback: CallbackQuery):
         await callback.answer("Запись недоступна. Свяжитесь с мастером.", show_alert=True)
         return
 
-    # Пока человек думал, слот могли занять: проверяем ещё раз перед записью
-    if start_at not in await get_free_slots(start_at.date(), service):
+    booking = await create_booking_safe(client.id, service, start_at)
+    if booking is None:
         await callback.answer("Это время только что заняли 😔", show_alert=True)
         return
-
-    async with async_session() as session:
-        booking = Booking(client_id=client.id, service_id=service.id, start_at=start_at)
-        session.add(booking)
-        await session.commit()  # после commit у booking появляется id
 
     await callback.message.edit_text(
         f"📨 Заявка отправлена!\n\n{service.name}\n{start_at:%d.%m.%Y в %H:%M}\n"

@@ -1,0 +1,5 @@
+PENDING = "pending"
+CONFIRMED = "confirmed"
+CANCELLED = "cancelled"
+DONE = "done"
+NO_SHOW = "no_show"

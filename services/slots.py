@@ -5,6 +5,7 @@ from sqlalchemy import select
 from config import SLOT_STEP_MIN, TZ, WORK_END, WORK_START
 from db.models import Booking, Service
 from db.sessions import async_session
+from db import statuses
 
 async def get_free_slots(day: date, service: Service) -> list[datetime]:
     """свободные времена начала услуги в указанный день"""
@@ -20,7 +21,7 @@ async def get_free_slots(day: date, service: Service) -> list[datetime]:
             .where(
                 Booking.start_at >= day_start,
                 Booking.start_at < day_end,
-                Booking.status != "cancelled1",
+                Booking.status != statuses.CANCELLED,
             )
         )
          # Каждая запись превращается в занятый интервал (начало, конец)

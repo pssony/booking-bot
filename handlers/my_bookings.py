@@ -8,10 +8,11 @@ from config import ADMIN_ID, TZ
 from db.models import Booking, Client, Service
 from db.sessions import async_session
 from keyboards import main_menu_kb, my_bookings_kb
+from db import statuses
 
 router = Router()
 
-STATUS_LABEL = {"pending": "⏳ ждёт подтверждения", "confirmed": "✅ подтверждена"}
+STATUS_LABEL = {statuses.PENDING: "⏳ ждёт подтверждения", statuses.CONFIRMED: "✅ подтверждена"}
 
 async def load_upcoming(tg_id: int):
     """будущие неотменённые записи клиента вместе с услугами."""
@@ -24,7 +25,7 @@ async def load_upcoming(tg_id: int):
             .where(
                 Client.tg_id == str(tg_id),
                 Booking.start_at > now,
-                Booking.status.in_(["pending", "confirmed"]),
+                Booking.status.in_([statuses.PENDING, statuses.CONFIRMED]),
             )
             .order_by(Booking.start_at)
         )
@@ -74,12 +75,12 @@ async def cancel_booking(callback: CallbackQuery):
             booking is None
             or client is None
             or booking.client_id != client.id
-            or booking.status == "cancelled"
+            or booking.status == statuses.CANCELLED
         ):
             await callback.answer("Запись не найдена", show_alert=True)
             return
         service = await session.get(Service, booking.service_id)
-        booking.status = "cancelled"
+        booking.status = statuses.CANCELLED
         await session.commit()
 
     await callback.answer("Запись отменена")

@@ -1,12 +1,13 @@
 from datetime import datetime, timedelta
 
 from aiogram import Bot
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import TelegramAPIError, TelegramNetworkError, TelegramRetryAfter, TelegramServerError
 from sqlalchemy import select
 
 from config import REMINDER_HOURS, TZ
 from db.models import Booking, Client, Service
 from db.sessions import async_session
+from db import statuses
 
 
 async def send_reminders(bot: Bot):
@@ -20,7 +21,7 @@ async def send_reminders(bot: Bot):
             .join(Service, Service.id == Booking.service_id)
             .join(Client, Client.id == Booking.client_id)
             .where(
-                Booking.status == "confirmed",
+                Booking.status == statuses.CONFIRMED,
                 Booking.reminded.is_(False),
                 Booking.start_at > now,
                 Booking.start_at <= limit,
@@ -33,8 +34,9 @@ async def send_reminders(bot: Bot):
                     f"⏰ Напоминаем о записи\n\n{service.name}\n"
                     f"{booking.start_at:%d.%m.%Y в %H:%M}\n\nЖдём вас!",
                 )
+            except (TelegramRetryAfter, TelegramNetworkError, TelegramServerError):
+                continue  # временная ошибка: не помечаем, попробуем через 5 минут
             except TelegramAPIError:
-                pass  # клиент заблокировал бота: не страшно
-            # Помечаем в любом случае, иначе будем долбиться каждые 5 минут
+                pass  # постоянная (например, бот заблокирован): повторять бессмысленно
             booking.reminded = True
-        await session.commit()
+            await session.commit()  # сразу после каждой отправки, чтобы не слать дубли

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import  BigInteger, ForeignKey, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from db import statuses
 
 
 """Общий родитель для всех таблиц."""
@@ -37,6 +38,6 @@ class Booking(Base):
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
     start_at: Mapped[datetime]
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    status: Mapped[str] = mapped_column(String(20), default=statuses.PENDING)
     # Отправляли ли клиенту напоминание (чтобы не слать повторно)
     reminded: Mapped[bool] = mapped_column(default=False)
