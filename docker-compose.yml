@@ -1,0 +1,9 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped      # перезапуск после падения или перезагрузки сервера
+    env_file: .env               
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////app/data/bookings.db
+    volumes:
+      - ./data:/app/data         # база лежит на диске, а не внутри контейнера

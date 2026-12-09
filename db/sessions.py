@@ -3,9 +3,14 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from db.models import Base, Service
 
+import os
+
 engine = create_async_engine("sqlite+aiosqlite:///bookings.db")
 async_session = async_sessionmaker(engine, expire_on_commit=False)
 
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///bookings.db")
+engine = create_async_engine(DATABASE_URL)
 
 """Создаёт таблицы, если их ещё нет."""
 async def init_db():
